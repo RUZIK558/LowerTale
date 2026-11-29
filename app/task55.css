@@ -1,0 +1,13 @@
+/* Calm, solid task surfaces: no gradient behind puzzle content. */
+#panel-body .contour-board,#panel-body .scene-scene {background:#111c2a;border-color:#41566a}
+.u-number-card{min-width:0;display:flex;flex-direction:column;border:1px solid #43566b;background:#182334}
+.u-number-card .u-tile{width:100%;min-height:50px;padding:8px;border:0;border-bottom:1px solid #43566b;background:transparent;line-height:1.35}
+.u-number-card .u-tile:hover,.u-number-card .u-tile:focus-visible{background:#26384b}
+.u-number-card input{width:calc(100% - 16px);min-height:44px;margin:8px;text-align:center}
+.sluice55{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.sluice55-card{border:1px solid #43566b;background:#182334;padding:12px;min-width:0}
+.sluice55-card.match{border-color:#7eb8ac}
+.sluice55-card strong{display:block;color:#edf0f7}.sluice55-card p{font-size:13px;line-height:1.5;min-height:40px;color:#c9d4e0}
+.sluice55-card button{width:100%;padding:8px;min-height:44px}
+@media(max-width:700px){.sluice55{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sluice55-card{padding:10px}.sluice55-card p{min-height:0}.u-number-card .u-tile{font-size:13px}}
+@media(max-width:700px){#panel-body .u-clues{font-size:14px}#panel-actions button{font-size:13px;min-height:44px}}
