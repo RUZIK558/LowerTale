@@ -22,7 +22,7 @@ function renderSluice55(message=''){
   button.onclick=()=>{let n=sluiceToggle55(sluiceState55(),i);S.sluice55[keyRoom()]=n;autosave();if(n===target){delete S.sluice55[keyRoom()];closeModal();unlockWorld();toast('Шлюзы настроены. Контакт открыт.');autosave();return}renderSluice55();$('sluice55').querySelectorAll('button')[i]?.focus()};
   card.append(title,detail,button);row.append(card);
  });
- setActions([['Подсказка',()=>{let next=sluiceHint55(sluiceState55(),target);S.hintCount=(S.hintCount||0)+1;autosave();renderSluice55(next?'Попробуй переключить: '+next+'.':'План уже выполнен.')}],['Сбросить',()=>{S.sluice55[keyRoom()]=0;autosave();renderSluice55('Все клапаны закрыты.') }],['Вернуться',closeModal]]);
+ setActions([['Подсказка',()=>{let next=sluiceHint55(sluiceState55(),target);recordHint('sluice');autosave();renderSluice55(next?'Попробуй переключить: '+next+'.':'План уже выполнен.')}],['Сбросить',()=>{S.sluice55[keyRoom()]=0;autosave();renderSluice55('Все клапаны закрыты.') }],['Вернуться',closeModal]]);
 }
 function openSluice55(){openModal('УЗЕЛ ВОДЫ','Ручное управление шлюзами','');renderSluice55()}
 const interactBefore55=interact;

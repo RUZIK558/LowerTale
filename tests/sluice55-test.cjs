@@ -17,7 +17,7 @@ const {chromium}=require('playwright'),path=require('path'),assert=require('node
    for(let i=0;i<4;i++)if((plan&(1<<i))&&i!==first)$('sluice55').querySelectorAll('button')[i].click();
    ok(S.unlocked[keyRoom()]&&!modalOpen(),'completion failed '+c);count++;
   }
-  S=fresh();S.intros[0]=true;mode='world';enterRoom(0,6);dialogue=null;$('dialogue').classList.add('hidden');closeModal();interact('lever');let target=sluiceTarget55(0),next=sluiceHint55(0,target);ok(next&&SLUICE_NAMES55.includes(next),'invalid hint');[...$('panel-actions').children].find(b=>b.textContent==='Подсказка').click();ok(S.hintCount===1&&$('sluice55-message').textContent.includes(next),'hint not recorded');$('sluice55').querySelector('button').click();[...$('panel-actions').children].find(b=>b.textContent==='Сбросить').click();ok(sluiceState55()===0,'reset failed');closeModal();
+  S=fresh();S.intros[0]=true;mode='world';enterRoom(0,6);dialogue=null;$('dialogue').classList.add('hidden');closeModal();writeSlot(1);interact('lever');let target=sluiceTarget55(0),next=sluiceHint55(0,target);ok(next&&SLUICE_NAMES55.includes(next),'invalid hint');[...$('panel-actions').children].find(b=>b.textContent==='Подсказка').click();ok(S.hintCount===1&&$('sluice55-message').textContent.includes(next),'hint not recorded');ok(readSlot(1).hintCount===1,'sluice hint lost after loading older save');$('sluice55').querySelector('button').click();[...$('panel-actions').children].find(b=>b.textContent==='Сбросить').click();ok(sluiceState55()===0,'reset failed');closeModal();
   return {chapters:count,progress:true,hint:true,reset:true};
  });
  assert.deepEqual(errors,[]);console.log('PASS',result);await browser.close();process.exit(0);
