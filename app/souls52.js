@@ -64,7 +64,7 @@ battleKey=function(e){const b=battle;if(b&&!modalOpen()){
 
 // --- Карма вместо мгновенного урона у поздних стражей ---
 const hurtBefore52=battleHurt;
-battleHurt=function(){const b=battle;if(!b||b.inv>0||b.dashT>0)return;if(KR_BOSSES52.includes(b.c)&&!b.wild39&&!b.mini){const before=S.hp;hurtBefore52();const dealt=before-S.hp;if(dealt>1){S.hp=before-1;b.krPool=(b.krPool||0)+dealt*2;floatText('KARMA +'+dealt*2,b.soul.x,b.soul.y-32,'#c99df0');updateHUD()}return}hurtBefore52()};
+battleHurt=function(){const b=battle;if(!b||b.inv>0||b.dashT>0)return;if(KR_BOSSES52.includes(b.c)&&!b.wild39&&!b.mini){const before=S.hp;hurtBefore52();if(battle!==b)return;const dealt=before-S.hp;if(dealt>1){S.hp=before-1;b.krPool=(b.krPool||0)+dealt*2;floatText('KARMA +'+dealt*2,b.soul.x,b.soul.y-32,'#c99df0');updateHUD()}return}hurtBefore52()};
 
 // --- Обновление: режимы душ, самонаведение, бумеранги, лучи, карма, сжатие рамки ---
 const updateBefore52=updateBattle;
