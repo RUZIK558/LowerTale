@@ -10,21 +10,21 @@ const {chromium}=require('playwright'),path=require('path'),assert=require('node
   const ok=(v,m)=>{if(!v)throw Error(m)};
   S=fresh();S.maxChapter=29;mode='world';$('title').classList.add('hidden');$('game').classList.remove('hidden');
   let guarded=0,checks=0;
-  for(let c=0;c<30;c++)for(let r=1;r<=8;r++){
+  for(let c=0;c<30;c++)for(let r=0;r<12;r++){
    S.chapter=c;S.room=r;GRAPH=graphFor(c);S.lantern=true;S.polarity=0;
-   const expected=CHAPTERS[c].contour&&r%3===0||CHAPTERS[c].kind==='stealth';
+   const expected=r>=1&&r<=8&&(CHAPTERS[c].contour&&r%3===0||CHAPTERS[c].kind==='stealth');
    ok(!!hasPhotoGuard()===expected,'incorrect guard room '+c+':'+r);
-   if(!expected)continue;guarded++;
-   ok(roomEntities().some(e=>e.id==='photoeye'),'guard description missing '+c+':'+r);
+   if(!expected){ok(!roomEntities().some(e=>e.id==='photoeye'),'guard outside designated room '+c+':'+r);continue}guarded++;
+   const eyes=roomEntities().filter(e=>e.id==='photoeye');ok(eyes.length===1,'expected exactly one guard entity '+c+':'+r);
    const guards=photoGuardPositions(),gx=(r%2?33:28)*T,gy=(r%2?9:22)*T;
-   ok(guards.length===2,'guard count '+c+':'+r);
+   ok(guards.length===1,'guard count '+c+':'+r);ok(eyes[0].x===guards[0].x&&eyes[0].y===guards[0].y,'entity and visible guard differ '+c+':'+r);
    for(const g of guards)ok(tileAt(g.x,g.y)!=='#','guard in wall '+c+':'+r);
    // Sample all walkable positions in interaction range: none hide from the objective camera.
    for(let dy=-60;dy<=60;dy+=8)for(let dx=-60;dx<=60;dx+=8){
     if(Math.hypot(dx,dy)>=62||!walkable(gx+dx,gy+dy))continue;
     checks++;ok(photoGuardCanSee(gx+dx,gy+dy),'unguarded objective approach '+c+':'+r+' '+dx+','+dy);
    }
-   S.x=gx;S.y=gy;ok(guardSeesPlayer(),'light undetected');S.lantern=false;ok(!guardSeesPlayer(),'darkness detected');
+   S.x=gx;S.y=gy;ok(nearest()?.id===(CHAPTERS[c].contour?'puzzle':r<=6?'scene':'witness'),'guard blocks objective interaction '+c+':'+r);ok(guardSeesPlayer(),'light undetected');S.lantern=false;ok(!guardSeesPlayer(),'darkness detected');
    // The objective remains accessible with the light off, at either polarity.
    for(const pol of [0,1]){
     S.polarity=pol;const seen=new Set(['5:15']),q=[[5,15]];
