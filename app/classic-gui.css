@@ -7,3 +7,6 @@
 .task-mode,#route-status,#journey-meters,#goal-caption{display:none!important}#goal-card{display:contents}
 @media(max-width:700px){#modal{padding:8px}#panel{max-width:100%;max-height:calc(100dvh - 16px);padding:15px}#panel-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}#panel-actions button{font-size:11px;min-height:38px;padding:8px}#panel-body{padding-right:2px}.u-cards{gap:6px}.u-grid{max-width:100%}}
 @media(prefers-reduced-motion:reduce){.u-tile{transition:none}}
+
+/* Available mercy has a distinct outline; only the keyboard selection is filled. */
+#battle-controls button.mercy-available:not(.ready){border-color:#9ee6d8;box-shadow:inset 0 0 0 1px #9ee6d8}

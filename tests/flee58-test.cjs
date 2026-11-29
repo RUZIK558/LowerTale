@@ -1,0 +1,12 @@
+'use strict';
+const {chromium}=require('playwright'),path=require('path'),assert=require('node:assert/strict');
+(async()=>{const br=await chromium.launch({executablePath:'/usr/local/bin/chromium',args:['--no-sandbox']});const p=await br.newPage({viewport:{width:1280,height:720}}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{window.requestAnimationFrame=()=>0});await p.goto('file://'+path.resolve('app/index.html'));
+await p.evaluate(()=>{S=fresh();S.intros[0]=true;mode='world';$('title').classList.add('hidden');$('game').classList.remove('hidden');enterRoom(0,1);dialogue=null;$('dialogue').classList.add('hidden');closeModal();startWild39();battle.phase='menu';battle.turn=8;renderBattleControls();window.fullscreenCount58=0;fullscreen=()=>window.fullscreenCount58++});
+let info=await p.evaluate(()=>({buttons:[...battleControls.querySelectorAll('button')].map(b=>b.textContent),menu:battle.menu}));assert.equal(info.buttons.filter(x=>x.startsWith('СБЕЖАТЬ')).length,1);assert.equal(info.buttons.at(-1),'СБЕЖАТЬ · Q');
+await p.keyboard.press('ArrowLeft');info=await p.evaluate(()=>({menu:battle.menu,selected:[...battleControls.querySelectorAll('button.ready')].map(b=>b.textContent)}));assert.equal(info.menu,7);assert.deepEqual(info.selected,['СБЕЖАТЬ · Q']);
+await p.keyboard.press('f');assert.equal(await p.evaluate(()=>window.fullscreenCount58),1);assert.equal(await p.evaluate(()=>!!battle),true);
+await p.keyboard.press('z');assert.equal(await p.evaluate(()=>battle),null);
+await p.evaluate(()=>{startWild39();battle.phase='menu';battle.turn=8;renderBattleControls()});await p.keyboard.press('q');assert.equal(await p.evaluate(()=>battle),null);
+await p.evaluate(()=>{startBattle(0);battle.phase='menu';battle.menu=0;battle.trust=3;battle.turn=10;battle.trial=true;renderBattleControls()});
+assert.equal(await p.evaluate(()=>menu39().length),7);await p.keyboard.press('q');assert.equal(await p.evaluate(()=>!!battle),true);await p.keyboard.press('ArrowLeft');assert.equal(await p.evaluate(()=>battle.menu),6);await p.evaluate(()=>{battle.menu=0;renderBattleControls()});assert.equal(await p.locator('#battle-controls button.ready').count(),1);
+assert.deepEqual(errors,[]);console.log('PASS keyboard navigation, Q escape, F fullscreen, boss and selection');await br.close();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});

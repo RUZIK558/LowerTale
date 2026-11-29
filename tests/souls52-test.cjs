@@ -67,7 +67,7 @@ const out=await page.evaluate(()=>{
 
   // FLEE from wild battle
   base(1);enterRoom(1,1);dialogue=null;$('dialogue').classList.add('hidden');mission=null;startWild39();ok(battle&&battle.wild39,'wild battle did not start');battle.turn=8;
-  for(let i=0;i<10&&battle;i++){battle.phase='menu';battleKey({code:'KeyF'})}
+  for(let i=0;i<10&&battle;i++){battle.phase='menu';battleKey({code:'KeyQ'})}
   ok(!battle,'flee never succeeded');
   drawBattle(1000);
 

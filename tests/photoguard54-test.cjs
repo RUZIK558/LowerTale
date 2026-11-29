@@ -36,9 +36,31 @@ const {chromium}=require('playwright'),path=require('path'),assert=require('node
   S=fresh();S.intros[0]=true;settings.difficulty='normal';enterRoom(0,3,'W');dialogue=null;closeModal();S.maxhp=S.hp=200;S.x=33*T+16;S.y=9*T+16;S.lantern=true;keys={};inv=0;lightAlert={key:keyRoom(),charge:0,cooldown:0};
   handleWorld(.5);ok(S.hp===200&&lightAlert.charge===.5,'warning missing');
   handleWorld(.5);ok(S.hp===176,'guard damage incorrect '+S.hp);handleWorld(.6);ok(S.hp===176,'attack cooldown missing');handleWorld(.6);ok(S.hp===152,'repeat attack incorrect '+S.hp);
-  S.lantern=false;handleWorld(1);ok(S.hp===152&&lightAlert.charge===0,'darkness not safe');
-  S.lantern=true;dialogue={pages:['pause'],index:0};handleWorld(2);ok(S.hp===152&&lightAlert.charge===0,'dialogue should pause guard');dialogue=null;
-  drawWorld(0);
+  // Circle and hitbox agree, including edges and spots shielded by a wall.
+  const g=photoGuardPositions()[0];
+  S.x=g.x+g.radius+14;S.y=g.y+10;ok(guardSeesPlayer(),'visible body touching circle should be detected');
+  S.x=g.x+g.radius+16;S.y=g.y+10;ok(!guardSeesPlayer(),'body outside circle detected');
+  let blocked=null;
+  for(let dy=-260;dy<=260&&!blocked;dy+=8)for(let dx=-260;dx<=260&&!blocked;dx+=8){
+   const x=g.x+dx,y=g.y+dy;if(Math.hypot(dx,dy)>g.radius-20||!walkable(x,y))continue;
+   if(Array.from({length:31},(_,i)=>tileAt(g.x+dx*(i+1)/32,g.y+dy*(i+1)/32)).includes('#'))blocked={x,y};
+  }
+  ok(blocked,'test needs a position behind a wall');
+  S.x=blocked.x;S.y=blocked.y;ok(guardSeesPlayer(),'wall creates hidden safe spot inside circle');
+  lightAlert={key:keyRoom(),charge:0,cooldown:0};inv=0;const before=S.hp;
+  handleWorld(.5);handleWorld(.5);ok(S.hp===before-PHOTO_DAMAGE,'no damage behind wall in zone');
+  S.lantern=false;handleWorld(1);ok(S.hp===before-PHOTO_DAMAGE&&lightAlert.charge===0,'darkness not safe');
+  S.lantern=true;dialogue={pages:['pause'],index:0};handleWorld(2);ok(S.hp===before-PHOTO_DAMAGE&&lightAlert.charge===0,'dialogue should pause guard');dialogue=null;
+  // The warning overlay must reach the actual canvas edge, not stop 30px early.
+  settings.motion=false;fade=0;cam.x=0;cam.y=0;
+  const oldPositions=photoGuardPositions;
+  photoGuardPositions=()=>[{x:480,y:450,radius:270}];
+  S.lantern=true;drawWorld(0);
+  const withZone=[...ctx.getImageData(520,H-10,1,1).data];
+  const oldHas=hasPhotoGuard;hasPhotoGuard=()=>false;drawWorld(0);
+  const withoutZone=[...ctx.getImageData(520,H-10,1,1).data];
+  hasPhotoGuard=oldHas;photoGuardPositions=oldPositions;
+  ok(withZone.some((v,i)=>v!==withoutZone[i]),'guard zone clipped before bottom canvas edge');
   return {guarded,checks,damage:PHOTO_DAMAGE,warning:PHOTO_WARNING,interval:PHOTO_INTERVAL};
  });
  assert.deepEqual(errors,[]);console.log('PASS',result);await browser.close();process.exit(0);

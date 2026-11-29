@@ -49,6 +49,9 @@ spawnPattern=function(){spawnBefore52();const b=battle;if(!b||b.phase!=='dodge')
 function shoot52(b){if(!b||b.phase!=='dodge'||b.shotCD52>0)return;b.shotCD52=.24;b.shots52.push({x:b.soul.x,y:b.soul.y-12});AudioEngine.sfx('move')}
 function block52(b,dir){let best=null,bd=1e9;for(const p of b.bullets){if(p.dead||p.color!=='arrow'||p.dir52!==dir)continue;const d=Math.hypot(p.x-b.soul.x,p.y-b.soul.y);if(d<bd){bd=d;best=p}}if(best&&bd<78){best.dead=true;b.blocked52++;b.focus=Math.min(100,b.focus+8);floatText('БЛОК',b.soul.x,b.soul.y-24,'#9fe6a8');burst(b.soul.x,b.soul.y,'#9fe6a8',12);AudioEngine.sfx('ok');return true}return false}
 function flee52(){const b=battle;if(!b||!(b.wild39||b.mini))return;const chance=b.turn>=8?1:.55+b.turn*.07;if(Math.random()<chance){battle=null;AudioEngine.battle=false;setBattleUI(false);if(typeof cooldown39!=='undefined')cooldown39=10;updateHUD();autosave();toast('Ты отступил. Встреча не засчитана — награды нет.');return}b.message='Не вышло оторваться!';beginDodge()}
+// The escape action belongs to the same list used by both rendering and keyboard navigation.
+const menuBefore52=menu39;
+menu39=function(){const actions=menuBefore52();if(battle&&(battle.wild39||battle.mini))actions.push(['СБЕЖАТЬ · Q',flee52]);return actions};
 function deepTalk52(){const b=battle;if(!b||b.trust<3||b.deep52)return;b.deep52=true;b.focus=100;S.hp=Math.min(S.maxhp,S.hp+8);const d=BANTER52[b.c];b.message=(b.wild39||b.mini||!d)?'Вы помолчали. Иногда молчание — тоже ответ. (+8 жизни, фокус восстановлен)':d.deep+' (+8 жизни, фокус восстановлен)';AudioEngine.sfx('save');updateHUD();beginDodge()}
 
 const keyBefore52=battleKey;
@@ -58,7 +61,7 @@ battleKey=function(e){const b=battle;if(b&&!modalOpen()){
     if(b.soulType43==='green'){const dir={ArrowRight:'right',KeyD:'right',ArrowLeft:'left',KeyA:'left',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'}[e.code];if(dir)block52(b,dir)}
     if(b.soulType43==='purple'){if(e.code==='ArrowDown'||e.code==='KeyS'){b.soulLine52=clamp((b.soulLine52||0)+1,0,2);AudioEngine.sfx('move')}if(e.code==='ArrowUp'||e.code==='KeyW'){b.soulLine52=clamp((b.soulLine52||0)-1,0,2);AudioEngine.sfx('move')}}
   }
-  if(b.phase==='menu'&&e.code==='KeyF'&&(b.wild39||b.mini)){flee52();return}
+  if(b.phase==='menu'&&e.code==='KeyQ'&&(b.wild39||b.mini)){flee52();return}
   if(b.phase==='act'&&e.code==='KeyT'&&b.trust>=3&&!b.deep52){deepTalk52();return}}
   keyBefore52(e)};
 
@@ -91,7 +94,6 @@ renderBattleControls=function(){renderBefore52();const b=battle;if(!b)return;con
   if(b.phase==='dodge'&&note&&SOUL_HINTS52[b.soulType43])note.textContent=SOUL_HINTS52[b.soulType43]+' · '+note.textContent;
   if(b.phase==='menu'){
     if(note&&KR_BOSSES52.includes(b.c)&&!b.wild39&&!b.mini)note.textContent+=' KARMA: часть урона действует ядом и не убивает до конца.';
-    if(b.wild39||b.mini){const f=document.createElement('button');f.textContent='СБЕЖАТЬ · F';f.onclick=()=>{AudioEngine.sfx('ok');flee52()};battleControls.append(f)}
     if(!b.wild39&&!b.mini&&b.trust>=3&&!b.deep52&&note)note.textContent+=' В разговоре (T) — вопрос о дороге домой.'}
   if(b.phase==='act'&&b.trust>=3&&!b.deep52){const t=document.createElement('button');t.textContent='Поговорить по душам · T';t.onclick=()=>{AudioEngine.sfx('ok');deepTalk52()};battleControls.append(t)}};
 
