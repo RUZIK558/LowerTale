@@ -37,10 +37,22 @@ const hintBeforeLightRules=currentHint;
 currentHint=function(){if(S&&!battle&&!puzzle&&CHAPTERS[S.chapter].contour&&S.room>=1&&S.room<=8&&!solved(S.chapter,S.room)){const m=mechanic();if(m==='dark'&&S.lantern)return hintEntity('lever','Выключи фонарь L. Теневой контакт и его надписи засвечиваются; на стойке нажми Z. В этой главе решается «'+PUZZLE_NAMES[puzzleType(S.chapter,S.room)]+'».');if(m==='dark'&&!S.unlocked[keyRoom()])return hintEntity('lever','Фонарь выключен правильно. Подойди к теневому контакту и нажми Z, затем иди к механизму.');if(m==='light'&&!S.lantern)return hintEntity('lever','Для светового контакта включи L. В соседних теневых узлах свет нужно будет выключить.')}return hintBeforeLightRules()};
 const worldBeforePhotoGuard=handleWorld;
 handleWorld=function(dt){if(S&&mode==='world'&&!battle&&!puzzle&&!dialogue&&!modalOpen()&&!walkable(S.x,S.y))placeSafely();worldBeforePhotoGuard(dt);if(!S||mode!=='world'||battle||puzzle||dialogue||modalOpen()||document.hidden)return;if(lightAlert.key!==keyRoom())lightAlert={key:keyRoom(),charge:0,cooldown:0};lightAlert.cooldown=Math.max(0,lightAlert.cooldown-dt);if(guardSeesPlayer()){lightAlert.charge=Math.min(PHOTO_WARNING,lightAlert.charge+dt);if(lightAlert.charge>=PHOTO_WARNING&&lightAlert.cooldown===0){worldHurt(PHOTO_DAMAGE,true);lightAlert.cooldown=PHOTO_INTERVAL;toast('Фотостраж заметил свет. Выключи L или выйди из отмеченной зоны.')}}else lightAlert.charge=Math.max(0,lightAlert.charge-dt*2);};
+// The range is painted in world coordinates, beneath actors and props.
+function drawPhotoGuardRange(){
+ if(!S||!hasPhotoGuard())return;
+ ctx.save();
+ for(const g of photoGuardPositions()){
+  ctx.fillStyle=S.lantern?'#f2bb6420':'#7b9caf0b';ctx.beginPath();ctx.arc(g.x,g.y,g.radius,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=lightAlert.charge>.5?'#f3b78b':'#7396aa';ctx.lineWidth=1.5;ctx.setLineDash([]);ctx.stroke();
+ }
+ ctx.restore();
+}
 const drawBeforePhotoGuard=drawWorld;
-drawWorld=function(t){drawBeforePhotoGuard(t);if(!S||!hasPhotoGuard())return;ctx.save();for(const g of photoGuardPositions()){
- const x=g.x-cam.x,y=g.y-cam.y;ctx.fillStyle=S.lantern?'#f2bb6420':'#7b9caf0b';ctx.beginPath();ctx.arc(x,y,g.radius,0,Math.PI*2);ctx.fill();ctx.strokeStyle=lightAlert.charge>.5?'#f3b78b':'#7396aa';ctx.lineWidth=1.5;ctx.setLineDash([]);ctx.stroke();ctx.fillStyle='#131f30';ctx.fillRect(x-18,y-18,36,36);ctx.strokeStyle='#e6bd8b';ctx.beginPath();ctx.ellipse(x,y,13,7,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle=S.lantern?'#ffd79b':'#88b4be';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill()}
+drawWorld=function(t){drawBeforePhotoGuard(t);if(!S||!hasPhotoGuard())return;ctx.save();
  ctx.fillStyle='#0a1321e8';ctx.fillRect(230,88,500,34);ctx.fillStyle=S.lantern?'#f0cf98':'#99d3bd';ctx.font='12px "IBM Plex Mono"';ctx.textAlign='center';ctx.fillText(S.lantern?'ФОТОСТРАЖ · свет привлекает внимание · L: выключить':'ФОТОСТРАЖ · фонарь выключен · ты не засвечен',480,106);ctx.fillStyle='#513c39';ctx.fillRect(240,114,480,4);ctx.fillStyle='#efbd8d';ctx.fillRect(240,114,480*lightAlert.charge/PHOTO_WARNING,4);ctx.restore()};
 const drawEntityBeforePhotoGuard=drawEntity;
-drawEntity=function(e,t){if(e.type!=='photoeye')drawEntityBeforePhotoGuard(e,t)};
+drawEntity=function(e,t){
+ if(e.type!=='photoeye')return drawEntityBeforePhotoGuard(e,t);
+ ctx.save();const x=e.x,y=e.y;ctx.fillStyle='#131f30';ctx.fillRect(x-18,y-18,36,36);ctx.strokeStyle='#e6bd8b';ctx.beginPath();ctx.ellipse(x,y,13,7,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle=S.lantern?'#ffd79b':'#88b4be';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();ctx.restore();
+};
 window.addEventListener('keydown',e=>{if(e.code!=='KeyL'||!S||mode!=='world'||dialogue||puzzle||battle||modalOpen()||e.target.tagName==='INPUT')return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;S.lantern=!S.lantern;updateHUD();autosave();toast(S.lantern?'Фонарь включён. Следи за фотостражами и теневыми контактами.':'Фонарь выключен. Теневые контакты доступны, фотостраж не замечает свет.')},true);

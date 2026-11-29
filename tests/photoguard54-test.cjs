@@ -61,6 +61,17 @@ const {chromium}=require('playwright'),path=require('path'),assert=require('node
   const withoutZone=[...ctx.getImageData(520,H-10,1,1).data];
   hasPhotoGuard=oldHas;photoGuardPositions=oldPositions;
   ok(withZone.some((v,i)=>v!==withoutZone[i]),'guard zone clipped before bottom canvas edge');
+  // A range edge through the hero must not recolor or cover opaque sprite pixels.
+  const eye=photoGuardPositions()[0];S.x=eye.x+eye.radius;S.y=eye.y+12;
+  cam.x=Math.round(S.x-480);cam.y=0;S.moving=false;inv=0;
+  companion.x=0;companion.y=0;drawWorld(0);
+  const heroX=Math.round(S.x-cam.x),heroY=Math.round(S.y-cam.y-13);
+  const withRange=[...ctx.getImageData(heroX,heroY,1,1).data];
+  const oldDrawRange=drawPhotoGuardRange;drawPhotoGuardRange=()=>{};
+  companion.x=0;companion.y=0;drawWorld(0);
+  const noRange=[...ctx.getImageData(heroX,heroY,1,1).data];
+  drawPhotoGuardRange=oldDrawRange;
+  ok(withRange.every((v,i)=>v===noRange[i]),'guard range covers hero sprite');
   return {guarded,checks,damage:PHOTO_DAMAGE,warning:PHOTO_WARNING,interval:PHOTO_INTERVAL};
  });
  assert.deepEqual(errors,[]);console.log('PASS',result);await browser.close();process.exit(0);
