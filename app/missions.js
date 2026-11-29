@@ -28,30 +28,7 @@ function openScene(c,r){if(solved(c,r))return;const prev=S.missionStates[keyRoom
 function pushSceneHistory(){const q=clone(mission);q.history=[];mission.history.push(q);if(mission.history.length>50)mission.history.shift()}
 function sceneUndo(){if(!mission||!mission.history.length)return;const hist=mission.history,h=hist.pop(),hints=mission.hints;mission={...h,history:hist,hints};renderScene();stashScene()}
 function sceneReset(){if(!mission)return;const {c,r,hints}=mission;mission=makeScene(c,r);mission.hints=hints;renderScene();stashScene()}
-// Outcomes acknowledge what the player did instead of repeating the setup text.
-function sceneOutcome60(kind){return ({
- sound:'КЛЁПКА: Сигнал принят. Теперь нас смогут услышать.',
- boat:'КЛЁПКА: Все точки пройдены. Водный путь открыт.',
- court:'КЛЁПКА: Показание проверено. Запишем, что получилось.',
- bridge:'КЛЁПКА: Оба берега на месте. Теперь можно продолжать.',
- hospital:'КЛЁПКА: Маршрут через опасный участок найден.',
- stealth:'КЛЁПКА: Дозор остался позади. Можно двигаться дальше.',
- cooperate:'РИН: Контакты согласованы. Попробуем идти дальше.',
- testimony:'КЛЁПКА: Порядок восстановлен. Теперь события не перепутать.',
- train:'ЭРН: Составы на нужных путях. Переход свободен.',
- market:'КЛЁПКА: Обмен завершён. Нужная вещь у нас.',
- council:'КЛЁПКА: Назначения согласованы. У каждого есть место.',
- ghost:'ЭРН: Вагоны сравнялись. Переход удержан.',
- rescue:'КЛЁПКА: Переход собран и проверен.',
- crew:'ЭРН: Обязанности распределены. Экипаж готов.',
- anchor:'РИН: Нагрузка распределена. Якорь выдержит.',
- diagnosis:'КЛЁПКА: Причина найдена. Отметим её в деле.',
- night:'КЛЁПКА: Смена распределена. Здесь больше не придётся ждать.',
- pulse:'РИН: Ритм пойман. Сигнал проходит.',
- beacon:'КЛЁПКА: Луч дошёл до приёмника. Связь восстановлена.',
- finale:'ЭРН: Последний участок готов.'
- })[kind]||'КЛЁПКА: Готово. Продолжим путь.'}
-function finishScene(){if(!mission||!sceneSolved(mission))return;const m=mission,ch=CHAPTERS[m.c];S.solved[keyRoom(m.c,m.r)]=true;S.coins+=14;S.memories[keyRoom(m.c,m.r)]=true;delete S.missionStates[keyRoom(m.c,m.r)];mission=null;closeModal();updateHUD();autosave();AudioEngine.sfx('win');say([sceneOutcome60(m.kind),...(m.r===6?[ch.reveal]:[])],()=>toast('Сцена завершена · +14 осколков'))}
+function finishScene(){if(!mission||!sceneSolved(mission))return;const m=mission,ch=CHAPTERS[m.c];S.solved[keyRoom(m.c,m.r)]=true;S.coins+=14;S.memories[keyRoom(m.c,m.r)]=true;delete S.missionStates[keyRoom(m.c,m.r)];mission=null;closeModal();updateHUD();autosave();AudioEngine.sfx('win');say([ch.beats[m.r-1][1],m.r===6?ch.reveal:'КЛЁПКА: Здесь работа закончена. Следующий шаг отмечен в журнале.'],()=>toast('Сцена завершена · +14 осколков'))}
 function sceneDanger(m,pos,phase){if(m.walls.includes(pos)||m.hazards.includes(pos))return true;if(m.kind==='stealth'){const p=m.patrol[phase%m.patrol.length],next=m.patrol[(phase+1)%m.patrol.length],d=next-p;if(pos===p||pos===p+d||pos===p+2*d)return true}return false}
 function sceneMove(d){const m=mission;if(!m)return;pushSceneHistory();if(m.kind==='bridge'){const who=m.active?'b':'a',old=m[who],to=old+d;const walls=m.active?m.wallsB:m.wallsA;if(to>=0&&to<49&&!walls.includes(to)&&!(Math.abs(d)===1&&Math.floor(to/7)!==Math.floor(old/7))&&!(who==='a'&&to===m.gate&&m.b!==m.goals[1]))m[who]=to;}
 else{const old=m.pos,to=old+d;if(d&&(!Number.isInteger(to)||to<0||to>=63||Math.abs(d)===1&&Math.floor(to/9)!==Math.floor(old/9)))return;const ph=(m.phase+1)%8;if(!sceneDanger(m,to,ph)){if(m.kind==='rescue'&&m.gaps.includes(to)&&!m.bridges.includes(to)){if(m.planks>0){m.planks--;m.bridges.push(to)}else{m.message='Доски закончились. U отменяет движение и возвращает доску.';renderScene();return}}m.pos=to;if(m.kind==='boat'){const drift=m.currents[to]||0,after=to+drift;if(!sceneDanger(m,after,ph)&&!(Math.abs(drift)===1&&Math.floor(after/9)!==Math.floor(to/9)))m.pos=after}m.phase=ph;}else if(m.kind==='stealth'&&!m.walls.includes(to)){m.message='Дозор заметил движение. Позиция возвращена ко входу; время дозора идёт дальше.';m.pos=10;m.phase=ph;}else m.message='Этот проход закрыт. Карта показывает безопасные клетки.';}

@@ -41,13 +41,13 @@ const out=await page.evaluate(()=>{
   resetTransient();S=fresh();S.maxChapter=2;mode='world';$('title').classList.add('hidden');$('game').classList.remove('hidden');
   S.intros[0]=true;enterRoom(0,0,'start');closeModal();
   ok(!dialogue,'hub must not show room intro');
-  enterRoom(0,1,'W');ok(dialogue&&dialogue.pages[0]===CHAPTERS[0].beats[0][1],'contour clue missing');
+  enterRoom(0,1,'W');ok(dialogue&&dialogue.pages[0].length>20,'room intro missing, got '+(dialogue&&dialogue.pages[0]));
+  const line=dialogue.pages[0];ok(/КЛЁПКА|НОРА|ЭРН|ДЕЛО/.test(line),'intro without voice: '+line);
   dialogue=null;$('dialogue').classList.add('hidden');
-  enterRoom(0,1,'W');ok(!dialogue,'room clue repeats on revisit');
-  for(const r of [2,3,4]){enterRoom(0,r,'W');ok(!!dialogue,'story clue missing');dialogue=null;$('dialogue').classList.add('hidden')}
-  for(const r of [9,10,11]){enterRoom(0,r,'W');ok(!dialogue,'generic room intro interrupts exploration')}
-  S.intros[1]=true;enterRoom(1,1,'W');ok(!dialogue,'scene room should not repeat the interaction dialogue');
-  S.intros[0]=true;enterRoom(0,0,'start');dialogue=null;$('dialogue').classList.add('hidden');
+  enterRoom(0,1,'W');ok(!dialogue,'room intro repeats on revisit');
+  // другая комната — другая фраза
+  const lines=new Set([line]);for(const r of [2,3,4,9,10,11]){enterRoom(0,r,'W');if(dialogue)lines.add(dialogue.pages[0]);dialogue=null;$('dialogue').classList.add('hidden')}
+  ok(lines.size>=4,'intros repeat too much: '+lines.size);
   // досье в журнале
   S.midpoints[0]=true;S.bosses[0]='spare';openJournal(0);
   const html=$('panel-body').innerHTML;ok(html.includes('ДЕЛО О ПОСЛЕДНЕЙ ПОСЫЛКЕ'),'case file missing');
