@@ -35,6 +35,12 @@ let[px,py]=keys[0];for(const[x,y]of keys.slice(1)){
  for(let yy=Math.min(py,y);yy<=Math.max(py,y);yy++)for(let xx=x;xx<x+2;xx++)cleared.add(yy*MW+xx);
  px=x;py=y
 }
+// Keep a clear sightline around the guarded objective; cover is still useful elsewhere.
+if(r>=1&&r<=8&&(CHAPTERS[c].contour&&r%3===0||CHAPTERS[c].kind==='stealth')){
+ const gx=r%2?33:28,gy=r%2?9:22;
+ carve53(tiles,gx-5,gy-4,9,9);
+ for(let y=gy-4;y<=gy+4;y++)for(let x=gx-5;x<=gx+3;x++)cleared.add(y*MW+x);
+}
 // Декоративные колонны — у каждой главы свой силуэт даже в одной топологии.
 const dn=r===0?6:r>=9?3:2;for(let i=0;i<dn;i++)for(let g2=0;g2<40;g2++){const x=4+Math.floor(rand()*34),y=3+Math.floor(rand()*22);let okFree=true;for(let yy=y-1;yy<=y+2&&okFree;yy++)for(let xx=x-1;xx<=x+2;xx++)if(tiles[yy]&&tiles[yy][xx]!=='.'){okFree=false;break}if(okFree&&![y*MW+x,y*MW+x+1,(y+1)*MW+x,(y+1)*MW+x+1].some(k=>cleared.has(k))){for(let yy=y;yy<y+2;yy++)for(let xx=x;xx<x+2;xx++)tiles[yy][xx]='#';break}}
 // Опасности и особые плитки — узором по теме главы, не на сюжетных точках.
