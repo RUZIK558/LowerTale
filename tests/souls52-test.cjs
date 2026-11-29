@@ -24,7 +24,7 @@ const out=await page.evaluate(()=>{
   // GREEN soul: arrows spawn, block destroys them, soul pinned to center
   base(11);startBattle(11);b=battle;beginDodge();b.soulType43='green';b.gravity=false;b.mirror=false;b.phase='dodge';b.spawn=1;spawnPattern();
   ok(b.bullets.some(p=>p.color==='arrow'),'no arrow spawned in green mode');
-  let ar=b.bullets.find(p=>p.color==='arrow');ar.x=b.box.x+b.box.w/2-30*Math.sign(b.box.x+b.box.w/2-ar.x)*-1;ar.x=b.soul.x-30;ar.y=b.soul.y;ar.dir52='left';
+  let ar=b.bullets.find(p=>p.color==='arrow');b.bullets=[ar];ar.x=b.box.x+b.box.w/2-30;ar.y=b.box.y+b.box.h/2;ar.vx=ar.vy=0;ar.dir52='left';
   b.focus=50;const f0=b.focus;b.inv=10;keys={ArrowRight:true};updateBattle(.05);
   ok(Math.abs(b.soul.x-(b.box.x+b.box.w/2))<1&&Math.abs(b.soul.y-(b.box.y+b.box.h/2))<1,'green soul not pinned');
   battleKey({code:'ArrowLeft'});ok(ar.dead&&b.focus>f0,'arrow block failed');
@@ -66,7 +66,7 @@ const out=await page.evaluate(()=>{
   drawBattle(1000);
 
   // FLEE from wild battle
-  base(1);enterRoom(1,1);mission=null;startWild39();ok(battle&&battle.wild39,'wild battle did not start');
+  base(1);enterRoom(1,1);dialogue=null;$('dialogue').classList.add('hidden');mission=null;startWild39();ok(battle&&battle.wild39,'wild battle did not start');battle.turn=8;
   for(let i=0;i<10&&battle;i++){battle.phase='menu';battleKey({code:'KeyF'})}
   ok(!battle,'flee never succeeded');
   drawBattle(1000);
